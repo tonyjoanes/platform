@@ -1,0 +1,26 @@
+# ArgoCD Application for hello-service
+#
+# Watches k8s/hello-service/ in this repository.
+# Any change to those manifests triggers an automatic sync.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: hello-service
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/tonyjoanes/platform
+    targetRevision: HEAD
+    path: k8s/hello-service
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: hello-service
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

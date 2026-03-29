@@ -1,0 +1,81 @@
+app:
+  title: Platform Engineering IDP
+  baseUrl: ${APP_BASE_URL}
+
+organization:
+  name: Platform Engineering
+
+backend:
+  baseUrl: ${BACKEND_BASE_URL}
+  listen:
+    port: 7007
+  csp:
+    connect-src: ["'self'", 'http:', 'https:']
+  cors:
+    origin: ${APP_BASE_URL}
+    methods: [GET, HEAD, PATCH, POST, PUT, DELETE]
+    credentials: true
+  database:
+    client: pg
+    connection:
+      host: ${POSTGRES_HOST}
+      port: ${POSTGRES_PORT}
+      user: ${POSTGRES_USER}
+      password: ${POSTGRES_PASSWORD}
+      database: backstage
+
+# Catalog configuration
+# Backstage reads catalog-info.yaml files to populate the software catalog.
+catalog:
+  import:
+    entityFilename: catalog-info.yaml
+    pullRequestBranchName: backstage-integration
+  rules:
+    - allow: [Component, System, API, Resource, Location, Group, User]
+  locations:
+    # Root system and group definitions
+    - type: file
+      target: ../../backstage/catalog-info.yaml
+
+    # The hello-service component
+    - type: file
+      target: ../../services/hello-service/catalog-info.yaml
+
+    # Example org entities (users, groups)
+    - type: file
+      target: ../../backstage/examples/org.yaml
+
+    # Example software template
+    - type: file
+      target: ../../backstage/examples/template.yaml
+
+# TechDocs configuration
+# Backstage can render Markdown documentation from your repositories.
+# "local" builder/generator means docs are built on the Backstage backend.
+# In production you would pre-build docs and publish to S3/GCS.
+techdocs:
+  builder: local
+  generator:
+    runIn: local
+  publisher:
+    type: local
+
+auth:
+  # Using the 'guest' provider means no authentication is required.
+  # This is fine for local development. For production use GitHub OAuth,
+  # Okta, or another provider.
+  providers:
+    guest: {}
+
+scaffolder:
+  # Default to the GitHub SCM integration for software templates
+  defaultAuthor:
+    name: Platform Team
+    email: platform@example.com
+
+integrations:
+  github:
+    - host: github.com
+      # Set GITHUB_TOKEN environment variable with a personal access token
+      # to enable GitHub integration (reading catalog files from GitHub).
+      token: ${GITHUB_TOKEN}

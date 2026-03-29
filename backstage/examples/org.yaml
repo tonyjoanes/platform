@@ -1,0 +1,27 @@
+# Example organisation entities
+#
+# In a real company you would import these from your identity provider
+# (GitHub org, Okta, LDAP) using a Backstage catalog provider.
+# For learning purposes, we define them manually here.
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: tony
+  description: Platform engineer and IDP learner
+spec:
+  profile:
+    displayName: Tony Joanes
+    email: tony@example.com
+  memberOf:
+    - platform-team
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: engineering
+  description: The wider engineering organisation
+spec:
+  type: organization
+  children:
+    - platform-team

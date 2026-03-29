@@ -1,0 +1,45 @@
+# ArgoCD AppProject
+#
+# An AppProject is RBAC scoping for ArgoCD Applications. It defines:
+#   - Which Git repositories Applications in this project can deploy from
+#   - Which clusters and namespaces they can deploy to
+#   - Which Kubernetes resource types they can manage
+#
+# This prevents:
+#   - Deploying from untrusted repositories
+#   - Accidentally deploying to the wrong namespace or cluster
+#   - Managing cluster-scoped resources you shouldn't touch
+#
+# You must apply this before the root-app.yaml:
+#   kubectl apply -f gitops/projects/platform-project.yaml -n argocd
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+spec:
+  description: Platform engineering learning project
+
+  # Only Applications that deploy from this repository are allowed.
+  sourceRepos:
+    - https://github.com/tonyjoanes/platform
+
+  # Applications in this project can only deploy to these namespaces
+  # on the local cluster.
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: platform
+    - server: https://kubernetes.default.svc
+      namespace: hello-service
+    - server: https://kubernetes.default.svc
+      namespace: istio-system
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+
+  # Cluster-scoped resources that this project's Applications are allowed to manage.
+  # Namespaces are here because we want ArgoCD to create them via syncOptions.
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+    - group: "argoproj.io"
+      kind: AppProject

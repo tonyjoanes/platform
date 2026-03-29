@@ -1,0 +1,28 @@
+# ArgoCD Application for Istio configuration (Gateway, VirtualServices, PeerAuthentication)
+#
+# Note: This manages Istio CONFIGURATION resources, not Istio itself.
+# Istio is installed by bootstrap/02-install-istio.sh using istioctl.
+# ArgoCD cannot manage Istio's own installation because it depends on
+# CRDs that ArgoCD itself needs to be aware of.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: istio-config
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/tonyjoanes/platform
+    targetRevision: HEAD
+    path: k8s/istio
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: istio-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

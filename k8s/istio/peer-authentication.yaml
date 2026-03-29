@@ -1,0 +1,39 @@
+# Istio PeerAuthentication resources
+#
+# PeerAuthentication configures the mTLS mode for a namespace.
+#
+# STRICT mode means:
+#   - All traffic between pods IN these namespaces MUST use mTLS
+#   - Plaintext connections are rejected
+#   - Your application code does NOT change — mTLS is handled by the Envoy sidecars
+#
+# How mTLS works in Istio:
+#   1. Istiod issues X.509 certificates to each sidecar using SPIFFE (SVID format)
+#   2. The certificate Subject Alternative Name is the pod's service account URI:
+#      spiffe://cluster.local/ns/<namespace>/sa/<service-account>
+#   3. When Pod A calls Pod B, both sidecars perform mutual authentication
+#      (each verifies the other's certificate)
+#   4. Traffic is encrypted with TLS 1.3 by default
+#
+# To verify mTLS is active:
+#   POD=$(kubectl get pod -n hello-service -l app=hello-service -o jsonpath='{.items[0].metadata.name}')
+#   istioctl proxy-config listener $POD -n hello-service
+#   # Look for "tls_context" entries
+---
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: hello-service
+spec:
+  mtls:
+    mode: STRICT
+---
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: platform
+spec:
+  mtls:
+    mode: STRICT

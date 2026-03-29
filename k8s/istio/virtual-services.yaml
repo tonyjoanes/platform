@@ -1,0 +1,66 @@
+# Istio VirtualService resources
+#
+# A VirtualService defines routing rules for traffic destined for a host.
+# These rules apply both to:
+#   - External traffic coming through the Gateway (gateways: [istio-system/platform-gateway])
+#   - Internal pod-to-pod traffic (gateways: [mesh])
+#
+# This means the same routing rules apply whether the caller is a browser
+# outside the cluster or another service inside the cluster.
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: hello-service
+  namespace: hello-service
+spec:
+  hosts:
+    - "hello.local"     # External hostname (from /etc/hosts)
+    - hello-service     # Internal cluster hostname (used by other services)
+  gateways:
+    - istio-system/platform-gateway   # Handles external ingress traffic
+    - mesh                            # Handles internal pod-to-pod traffic
+  http:
+    - name: "hello-v1"
+      match:
+        - uri:
+            prefix: /
+      route:
+        - destination:
+            host: hello-service     # Resolves to the Service in the same namespace
+            port:
+              number: 80
+          weight: 100
+      # --- Learning exercise: fault injection ---
+      # Uncomment this block to inject a 5-second delay on 10% of requests.
+      # Apply with: kubectl apply -f k8s/istio/virtual-services.yaml
+      # Then watch latency increase in Grafana or Kiali.
+      # fault:
+      #   delay:
+      #     percentage:
+      #       value: 10
+      #     fixedDelay: 5s
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: backstage
+  namespace: platform
+spec:
+  hosts:
+    - "backstage.local"
+    - backstage
+  gateways:
+    - istio-system/platform-gateway
+    - mesh
+  http:
+    - name: "backstage-default"
+      match:
+        - uri:
+            prefix: /
+      route:
+        - destination:
+            host: backstage
+            port:
+              number: 7007
+          weight: 100

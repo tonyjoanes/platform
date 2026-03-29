@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backstage-config
+  namespace: platform
+data:
+  # Non-sensitive Backstage configuration.
+  # The full app-config.yaml is baked into the Docker image.
+  # Only override variables here.
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  APP_BASE_URL: "http://backstage.local"
+  BACKEND_BASE_URL: "http://backstage.local"

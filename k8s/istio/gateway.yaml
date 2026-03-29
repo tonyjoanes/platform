@@ -1,0 +1,28 @@
+# Istio Gateway resource
+#
+# A Gateway configures a load balancer at the edge of the mesh for incoming
+# traffic. It selects the Istio ingress gateway pod (running in istio-system)
+# and defines which hostnames and ports to accept.
+#
+# The Gateway does NOT do routing — that is handled by VirtualService resources
+# that bind to this Gateway.
+apiVersion: networking.istio.io/v1beta1
+kind: Gateway
+metadata:
+  name: platform-gateway
+  namespace: istio-system
+spec:
+  selector:
+    # Selects the Istio ingress gateway pod by its label.
+    # This pod is the Envoy proxy at the cluster edge.
+    istio: ingressgateway
+  servers:
+    - port:
+        number: 80
+        name: http
+        protocol: HTTP
+      hosts:
+        # These hostnames match what you put in /etc/hosts.
+        # Only traffic with these Host headers will be accepted.
+        - "backstage.local"
+        - "hello.local"

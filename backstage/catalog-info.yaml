@@ -1,0 +1,32 @@
+# Root catalog entities for the platform IDP.
+#
+# This file registers the top-level System entity and the platform-team Group.
+# Individual services register themselves via their own catalog-info.yaml files.
+---
+# A System groups related components together.
+# In Backstage, you can navigate to a System and see all its components,
+# their APIs, documentation, and ownership at a glance.
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: internal-developer-platform
+  description: The platform IDP itself — Backstage, hello-service, and all supporting infrastructure.
+  tags:
+    - platform
+    - idp
+spec:
+  owner: group:platform-team
+---
+# A Group represents a team or organisation unit.
+# Groups can own components, systems, and APIs.
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: platform-team
+  description: The team responsible for the internal developer platform.
+spec:
+  type: team
+  profile:
+    displayName: Platform Team
+    email: platform@example.com
+  children: []

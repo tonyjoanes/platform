@@ -1,0 +1,44 @@
+# ArgoCD "App of Apps" root application
+#
+# The App of Apps pattern: this single Application watches the gitops/apps/
+# directory. When ArgoCD syncs it, it discovers and creates all other
+# Application resources it finds there.
+#
+# You apply this ONCE manually to bootstrap the system:
+#   kubectl apply -f gitops/apps/root-app.yaml -n argocd
+#
+# After that, every Application in gitops/apps/ is managed by ArgoCD.
+# Adding a new service = add a new Application YAML to gitops/apps/ and push.
+#
+# How it works:
+#   1. root-app watches gitops/apps/ in this repo
+#   2. ArgoCD finds platform-app.yaml, hello-service-app.yaml, istio-config-app.yaml
+#   3. ArgoCD creates those Application resources in the argocd namespace
+#   4. Each child Application watches its own k8s/ subdirectory
+#   5. Changes to k8s/ are automatically applied to the cluster
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root-app
+  namespace: argocd
+  # The finalizer ensures that when root-app is deleted, ArgoCD also
+  # deletes all child Applications (and their deployed resources).
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/tonyjoanes/platform
+    targetRevision: HEAD
+    # This directory contains all child Application resources.
+    # ArgoCD will apply everything it finds here.
+    path: gitops/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true      # Delete Applications removed from Git
+      selfHeal: true   # Re-apply if someone manually changes an Application
+    syncOptions:
+      - CreateNamespace=true

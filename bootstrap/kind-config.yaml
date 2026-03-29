@@ -1,0 +1,36 @@
+# kind cluster configuration for the platform IDP.
+#
+# Three nodes: one control-plane, two workers.
+# Two workers means pods can be spread across nodes, giving you realistic
+# scheduling behaviour for practice.
+#
+# extraPortMappings expose the Istio ingress gateway (which runs on the
+# control-plane node with ingress-ready=true) to your host machine:
+#   - Port 80  → HTTP traffic (backstage.local, hello.local)
+#   - Port 443 → HTTPS (optional, for future TLS setup)
+#   - Port 30950 → ArgoCD UI (NodePort service)
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: platform
+nodes:
+  - role: control-plane
+    # The kubelet label "ingress-ready=true" is required by the Istio ingress
+    # gateway DaemonSet to schedule on this node.
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    extraPortMappings:
+      - containerPort: 80
+        hostPort: 80
+        protocol: TCP
+      - containerPort: 443
+        hostPort: 443
+        protocol: TCP
+      - containerPort: 30950
+        hostPort: 30950
+        protocol: TCP
+  - role: worker
+  - role: worker

@@ -1,0 +1,27 @@
+# ArgoCD Application for the platform namespace (Backstage + PostgreSQL)
+#
+# Watches k8s/backstage/ in this repository.
+# The postgres StatefulSet is managed separately via the bootstrap script
+# because Backstage needs a running DB before it can start.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/tonyjoanes/platform
+    targetRevision: HEAD
+    path: k8s/backstage
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: platform
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

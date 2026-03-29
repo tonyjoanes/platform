@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hello-service-config
+  namespace: hello-service
+data:
+  # These values are read by internal/config/config.go via os.Getenv.
+  # Non-sensitive configuration belongs here; secrets belong in Kubernetes Secrets.
+  PORT: "8080"
+  ENVIRONMENT: "local-kubernetes"
+  VERSION: "v1.0.0"

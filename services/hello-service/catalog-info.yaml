@@ -1,0 +1,33 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: hello-service
+  description: Learning Go HTTP microservice — demonstrates idiomatic Go patterns, Prometheus metrics, and Kubernetes deployment.
+  annotations:
+    # TechDocs: Backstage will render the README.md in this directory as documentation.
+    backstage.io/techdocs-ref: dir:.
+    # Prometheus scrape annotations (used by Prometheus Operator / Backstage plugins).
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "8080"
+    prometheus.io/path: "/metrics"
+    # Link to the GitHub repository for source code navigation.
+    github.com/project-slug: tonyjoanes/platform
+  tags:
+    - go
+    - http
+    - learning
+    - kubernetes
+  links:
+    - url: http://hello.local/hello
+      title: API endpoint (local)
+      icon: web
+    - url: http://hello.local/metrics
+      title: Prometheus metrics (local)
+      icon: dashboard
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:platform-team
+  system: internal-developer-platform
+  providesApis:
+    - hello-api

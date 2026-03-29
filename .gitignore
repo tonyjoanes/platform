@@ -1,0 +1,31 @@
+# Node / Backstage
+node_modules/
+backstage/node_modules/
+backstage/packages/*/node_modules/
+backstage/dist/
+backstage/.cache/
+backstage/app-config.local.yaml
+
+# Go
+services/*/bin/
+*.exe
+
+# Secrets / local overrides
+*.local.yaml
+*.env
+.env*
+!.env.example
+secrets/
+
+# Kubernetes generated
+kubeconfig
+*.kubeconfig
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp

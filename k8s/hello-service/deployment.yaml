@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-service
+  namespace: hello-service
+  labels:
+    app: hello-service
+    version: v1        # The "version" label is used by Istio for traffic splitting
+spec:
+  replicas: 2          # Two replicas for realistic scheduling across the two worker nodes
+  selector:
+    matchLabels:
+      app: hello-service
+  template:
+    metadata:
+      labels:
+        app: hello-service
+        version: v1
+    spec:
+      # Pod-level security context: run as non-root user (UID 65532 matches distroless/static:nonroot)
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        fsGroup: 65532
+      containers:
+        - name: hello-service
+          image: hello-service:latest
+          # imagePullPolicy: Never is required for kind.
+          # Images must be loaded with: kind load docker-image hello-service:latest --name platform
+          imagePullPolicy: Never
+          ports:
+            - name: http   # Named ports are required by Istio for protocol detection
+              containerPort: 8080
+              protocol: TCP
+          # Load non-sensitive config from the ConfigMap
+          envFrom:
+            - configMapRef:
+                name: hello-service-config
+          # Liveness probe: if this fails repeatedly, Kubernetes restarts the pod.
+          # Only checks that the process is alive — does NOT check dependencies.
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+          # Readiness probe: if this fails, the pod is removed from the Service's endpoint list.
+          # Traffic stops going to the pod until it recovers.
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            failureThreshold: 3
+          # Resource requests: what the scheduler uses to find a node with enough capacity.
+          # Resource limits: the maximum the container can use before being throttled (CPU) or killed (memory).
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+          # Container-level security context
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL

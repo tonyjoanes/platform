@@ -1,0 +1,20 @@
+# Namespaces for the platform IDP.
+#
+# The "istio-injection: enabled" label tells the Istio mutating admission
+# webhook to inject an Envoy sidecar proxy into every pod in these namespaces.
+# Sidecars are injected at pod creation time — existing pods are not affected
+# until they are restarted.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: platform
+  labels:
+    istio-injection: enabled
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: hello-service
+  labels:
+    istio-injection: enabled
